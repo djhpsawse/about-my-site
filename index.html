@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vegetable • Vegetation • Plants 🌱</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root{
+      --green-700:#2e7d32;
+      --green-50:#e8f5e9;
+      --bg:#f5f7f6;
+      --text:#222;
+      --muted:#556;
+      --card:#fff;
+      --border:#e6e6e6;
+      --shadow:0 8px 24px rgba(0,0,0,0.08);
+      --radius:16px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      margin:0;
+      line-height:1.6;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    /* ✅ Back to shop button */
+    .back-button{
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 1000;
+
+      background: #ffffff;
+      color: var(--green-700);
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 125, 50, 0.25);
+
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .back-button:hover{
+      background: var(--green-50);
+      text-decoration: none;
+    }
+
+    header{
+      background:var(--green-700);
+      color:#fff;
+      padding:2.2rem 1rem 1.5rem;
+      text-align:center;
+      position: relative;
+    }
+
+    header p{
+      margin:.35rem 0 0;
+      opacity:.95;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    main{
+      max-width: 980px;
+      margin: 1.25rem auto;
+      padding: 1.25rem;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    h1{ margin:0; }
+    h2, h3{ color:var(--green-700); margin-top:1.75rem; }
+    h2{ margin-bottom: .4rem; }
+    p{ margin: .6rem 0; color: var(--text); }
+    .muted{ color: var(--muted); }
+
+    ul{ padding-left:1.2rem; }
+    li{ margin-bottom:.5rem; }
+
+    a{ color:var(--green-700); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+
+    .badge{
+      display:inline-block;
+      background:var(--green-50);
+      color:var(--green-700);
+      padding:0.25rem 0.65rem;
+      border-radius:999px;
+      font-size:0.85rem;
+      margin-right:0.5rem;
+      border:1px solid rgba(46,125,50,0.18);
+      vertical-align: middle;
+    }
+
+    .section-card{
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      margin-top: 1rem;
+    }
+
+    /* --- Plant cards layout --- */
+    .cards-toolbar{
+      display:flex;
+      gap:.75rem;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: .75rem;
+      padding: .75rem;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 4px);
+      background: #fafafa;
+    }
+
+    .cards-toolbar input{
+      flex: 1 1 240px;
+      padding: .65rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+    }
+
+    .pill{
+      padding:.25rem .65rem;
+      border-radius:999px;
+      background: #f3f7f3;
+      border:1px solid rgba(0,0,0,0.08);
+      color:#222;
+      font-size:.9rem;
+      white-space:nowrap;
+    }
+
+    .cards-grid{
+      display:grid;
+      grid-template-columns: repeat( auto-fit, minmax(220px, 1fr) );
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .plant-card{
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      display:flex;
+      flex-direction:column;
+      gap:.75rem;
+      position:relative;
+      overflow:hidden;
+      min-height: 220px;
+    }
+
+    .plant-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: linear-gradient(135deg, rgba(46,125,50,0.10), transparent 45%);
+      pointer-events:none;
+    }
+
+    .plant-card h4{
+      margin:0;
+      font-size:1.15rem;
+      color: var(--green-700);
+      position:relative;
+    }
+
+    .card-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.4rem;
+      position:relative;
+    }
+
+    .tag{
+      font-size:.82rem;
+      padding:.2rem .55rem;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,0.10);
+      background:#fff;
+      color:#333;
+    }
+
+    .plant-card p{
+      margin:0;
+      color: var(--muted);
+      position:relative;
+    }
+
+    .plant-card button{
+      margin-top:auto;
+      align-self:flex-start;
+      padding:.55rem .8rem;
+      border-radius: 12px;
+      border:1px solid rgba(46,125,50,0.25);
+      background: var(--green-50);
+      color: var(--green-700);
+      font-weight:700;
+      cursor:pointer;
+      position:relative;
+    }
+    .plant-card button:hover{ filter:brightness(0.98); }
+
+    .details{
+      display:none;
+      margin-top:.2rem;
+      padding-top:.7rem;
+      border-top:1px dashed rgba(0,0,0,0.12);
+      position:relative;
+    }
+    .details strong{ color:#111; }
+
+    /* --- Quiz section --- */
+    .quiz-header{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:.75rem;
+      margin-bottom: .25rem;
+    }
+
+    .question{
+      margin-top: .75rem;
+      padding: .75rem;
+      border:1px solid var(--border);
+      border-radius: 14px;
+      background: #fafafa;
+    }
+
+    .question h4{
+      margin:0 0 .5rem 0;
+      color:#111;
+    }
+
+    .options{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+    }
+
+    .options button{
+      padding:.55rem .85rem;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    .options button:hover{
+      border-color: rgba(46,125,50,0.35);
+      box-shadow: 0 2px 10px rgba(46,125,50,0.10);
+    }
+
+    .options button:disabled{
+      opacity: .7;
+      cursor: not-allowed;
+    }
+
+    .result{
+      margin-top:.6rem;
+      font-weight:800;
+    }
+
+    .result.good{ color: var(--green-700); }
+    .result.bad{ color: #b00020; }
+
+    .quiz-actions{
+      display:flex;
+      gap:.5rem;
+      flex-wrap:wrap;
+      margin-top: .8rem;
+    }
+
+    .secondary{
+      background:#fff !important;
+      border:1px solid rgba(0,0,0,0.12) !important;
+      color:#222 !important;
+    }
+
+    footer{
+      text-align:center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 1rem auto 2rem;
+      max-width: 980px;
+    }
+
+    /* mobile spacing for fixed back button */
+    @media (max-width: 520px){
+      header{ padding-top: 2.6rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ✅ Top-left navigation button -->
+  <a class="back-button" href="https://djhpsawse.github.io/vegetable-vegetation-plants/">
+    ← Back to shop
+  </a>
+
+  <header>
+    <h1>Vegetable • Vegetation • Plants 🌱</h1>
+    <p>A small website project about plants — with simple notes, examples, and (soon) more images and mini guides.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>What this site is</h2>
+      <p>This is my personal learning project where I collect easy explanations about:</p>
+      <ul>
+        <li><strong>Plants</strong> (the living organisms)</li>
+        <li><strong>Vegetables</strong> (a cooking/food word people use for edible plant parts)</li>
+        <li><strong>Vegetation</strong> (plant life growing in an area)</li>
+      </ul>
+      <p class="muted">I’m improving the site bit by bit as I learn.</p>
+    </section>
+
+    <section class="section-card">
+      <h2>Live site</h2>
+      <p>
+        Visit here:
+        <br />
+        <a href="https://djhpsawse.github.io/vegetable-vegetation-plants/" target="_blank" rel="noopener">
+          https://djhpsawse.github.io/vegetable-vegetation-plants/
+        </a>
+      </p>
+    </section>
+
+    <section>
+      <h2>What you’ll find (now / soon)</h2>
+
+      <h3>Now</h3>
+      <ul>
+        <li><span class="badge">Now</span>Basic plant content and images (work in progress)</li>
+      </ul>
+
+      <h3>Soon</h3>
+      <ul>
+        <li><span class="badge">Soon</span>Plant profile cards (e.g., tomato, carrot, potato)</li>
+        <li><span class="badge">Soon</span>A glossary of common plant words</li>
+        <li><span class="badge">Soon</span>A mini quiz (root/leaf/fruit?)</li>
+        <li><span class="badge">Soon</span>A small photo gallery</li>
+      </ul>
+    </section>
+
+    <!-- ✅ Plant Cards Layout -->
+    <section id="plant-cards">
+      <h2>Plant profile cards</h2>
+      <p class="muted">Starter cards you can expand with more plants, images, and notes over time.</p>
+
+      <div class="cards-toolbar">
+        <input id="plantSearch" type="search" placeholder="Search plants (e.g., tomato, carrot)..." aria-label="Search plants" />
+        <span class="pill" id="cardCount">Showing 3 cards</span>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid">
+        <!-- Tomato -->
+        <article class="plant-card" data-name="tomato" data-tags="fruit,vegetable,plant,seeds,flowers">
+          <h4>Tomato</h4>
+          <div class="card-meta">
+            <span class="tag">Plant</span>
+            <span class="tag">Edible part: fruit</span>
+            <span class="tag">Often called: vegetable</span>
+          </div>
+          <p>Tomatoes grow from flowers and contain seeds, so botanically they’re a fruit.</p>
+          <button type="button" class="toggle-details">Show mini guide</button>
+          <div class="details">
+            <p><strong>Quick facts:</strong> Needs sun, regular watering, and support as it grows (stake/cage).</p>
+            <p><strong>Kitchen use:</strong> Salads, sauces, soups.</p>
+          </div>
+        </article>
+
+        <!-- Carrot -->
+        <article class="plant-card" data-name="carrot" data-tags="root,vegetable,plant,taproot">
+          <h4>Carrot</h4>
+          <div class="card-meta">
+            <span class="tag">Plant</span>
+            <span class="tag">Edible part: root</span>
+            <span class="tag">Vegetable</span>
+          </div>
+          <p>Carrots store energy in a taproot — that’s the part we usually eat.</p>
+          <button type="button" class="toggle-details">Show mini guide</button>
+          <div class="details">
+            <p><strong>Quick facts:</strong> Likes loose soil; stones can make roots fork.</p>
+            <p><strong>Kitchen use:</strong> Roasted, soups, salads, snacks.</p>
+          </div>
+        </article>
+
+        <!-- Potato -->
+        <article class="plant-card" data-name="potato" data-tags="tuber,vegetable,plant,stem,underground">
+          <h4>Potato</h4>
+          <div class="card-meta">
+            <span class="tag">Plant</span>
+            <span class="tag">Edible part: tuber</span>
+            <span class="tag">Vegetable</span>
+          </div>
+          <p>Potatoes are tubers (underground stems) that store energy for the plant.</p>
+          <button type="button" class="toggle-details">Show mini guide</button>
+          <div class="details">
+            <p><strong>Quick facts:</strong> “Earth up” soil around stems to protect tubers from light.</p>
+            <p><strong>Kitchen use:</strong> Mash, bake, chips, stews.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ✅ Quiz Section -->
+    <section id="quiz">
+      <h2>Mini quiz: root / leaf / fruit?</h2>
+      <p class="muted">Choose the plant part you usually eat. This is a simple learning quiz.</p>
+
+      <div class="section-card">
+        <div class="quiz-header">
+          <strong>Questions</strong>
+          <span class="pill" id="scoreLabel">Score: 0 / 0</span>
+        </div>
+
+        <div id="quizArea"></div>
+
+        <div class="quiz-actions">
+          <button type="button" id="resetQuiz" class="secondary">Reset quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Project status</h2>
+      <p>This project is in progress — updates will be added over time.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 — Personal learning project about plants 🌿</p>
+  </footer>
+
+  <script>
+    // --- Plant card: show/hide details ---
+    document.querySelectorAll(".toggle-details").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const details = btn.nextElementSibling;
+        const isOpen = details.style.display === "block";
+        details.style.display = isOpen ? "none" : "block";
+        btn.textContent = isOpen ? "Show mini guide" : "Hide mini guide";
+      });
+    });
+
+    // --- Plant cards: search filter + counter ---
+    const plantSearch = document.getElementById("plantSearch");
+    const cardsGrid = document.getElementById("cardsGrid");
+    const cardCount = document.getElementById("cardCount");
+
+    function updateCardCount() {
+      const cards = Array.from(cardsGrid.children);
+      const visible = cards.filter(c => c.style.display !== "none").length;
+      cardCount.textContent = `Showing ${visible} card${visible === 1 ? "" : "s"}`;
+    }
+
+    plantSearch.addEventListener("input", () => {
+      const q = plantSearch.value.trim().toLowerCase();
+      Array.from(cardsGrid.children).forEach(card => {
+        const name = (card.getAttribute("data-name") || "").toLowerCase();
+        const tags = (card.getAttribute("data-tags") || "").toLowerCase();
+        const match = !q || name.includes(q) || tags.includes(q);
+        card.style.display = match ? "" : "none";
+      });
+      updateCardCount();
+    });
+
+    updateCardCount();
+
+    // --- Quiz data (root / leaf / fruit focused) ---
+    const quizData = [
+      { item: "Carrot", answer: "root" },
+      { item: "Lettuce", answer: "leaf" },
+      { item: "Tomato", answer: "fruit" },
+      { item: "Beetroot", answer: "root" },
+      { item: "Spinach", answer: "leaf" }
+    ];
+
+    const options = ["root", "leaf", "fruit"];
+
+    const quizArea = document.getElementById("quizArea");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const resetQuizBtn = document.getElementById("resetQuiz");
+
+    let answered = 0;
+    let correct = 0;
+
+    function renderQuiz() {
+      quizArea.innerHTML = "";
+      answered = 0;
+      correct = 0;
+      scoreLabel.textContent = `Score: ${correct} / ${answered}`;
+
+      quizData.forEach((q, idx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "question";
+
+        const title = document.createElement("h4");
+        title.textContent = `${idx + 1}. What part do we usually eat: ${q.item}?`;
+        wrapper.appendChild(title);
+
+        const opts = document.createElement("div");
+        opts.className = "options";
+
+        const result = document.createElement("div");
+        result.className = "result";
+        result.setAttribute("aria-live", "polite");
+
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = opt;
+
+          btn.addEventListener("click", () => {
+            if (wrapper.getAttribute("data-answered") === "true") return;
+            wrapper.setAttribute("data-answered", "true");
+
+            answered += 1;
+
+            const isCorrect = opt === q.answer;
+            if (isCorrect) correct += 1;
+
+            result.textContent = isCorrect ? "Correct ✅" : `Not quite — answer: ${q.answer}`;
+            result.classList.toggle("good", isCorrect);
+            result.classList.toggle("bad", !isCorrect);
+
+            Array.from(opts.querySelectorAll("button")).forEach(b => b.disabled = true);
+
+            scoreLabel.textContent = `Score: ${correct} / ${answered}`;
+          });
+
+          opts.appendChild(btn);
+        });
+
+        wrapper.appendChild(opts);
+        wrapper.appendChild(result);
+        quizArea.appendChild(wrapper);
+      });
+    }
+
+    resetQuizBtn.addEventListener("click", renderQuiz);
+
+    renderQuiz();
+  </script>
+</body>
+</html>
