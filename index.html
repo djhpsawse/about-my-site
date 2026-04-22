@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <title>Vegetable • Vegetation • Plants 🌱</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A small learning project about plants, vegetables, and vegetation with simple notes, plant cards, and a mini quiz." />
+  <meta name="theme-color" content="#2e7d32" />
 
   <style>
     :root{
@@ -26,6 +28,13 @@
       line-height:1.6;
       background:var(--bg);
       color:var(--text);
+    }
+
+    /* ✅ Better keyboard accessibility */
+    :focus-visible{
+      outline: 3px solid rgba(46,125,50,0.35);
+      outline-offset: 3px;
+      border-radius: 12px;
     }
 
     /* ✅ Back to shop button */
@@ -216,7 +225,6 @@
     .plant-card button:hover{ filter:brightness(0.98); }
 
     .details{
-      display:none;
       margin-top:.2rem;
       padding-top:.7rem;
       border-top:1px dashed rgba(0,0,0,0.12);
@@ -367,7 +375,7 @@
 
       <div class="cards-toolbar">
         <input id="plantSearch" type="search" placeholder="Search plants (e.g., tomato, carrot)..." aria-label="Search plants" />
-        <span class="pill" id="cardCount">Showing 3 cards</span>
+        <span class="pill" id="cardCount">Showing 0 cards</span>
       </div>
 
       <div class="cards-grid" id="cardsGrid">
@@ -380,8 +388,10 @@
             <span class="tag">Often called: vegetable</span>
           </div>
           <p>Tomatoes grow from flowers and contain seeds, so botanically they’re a fruit.</p>
-          <button type="button" class="toggle-details">Show mini guide</button>
-          <div class="details">
+          <button type="button" class="toggle-details" aria-expanded="false" aria-controls="details-tomato">
+            Show mini guide
+          </button>
+          <div class="details" id="details-tomato" hidden>
             <p><strong>Quick facts:</strong> Needs sun, regular watering, and support as it grows (stake/cage).</p>
             <p><strong>Kitchen use:</strong> Salads, sauces, soups.</p>
           </div>
@@ -396,8 +406,10 @@
             <span class="tag">Vegetable</span>
           </div>
           <p>Carrots store energy in a taproot — that’s the part we usually eat.</p>
-          <button type="button" class="toggle-details">Show mini guide</button>
-          <div class="details">
+          <button type="button" class="toggle-details" aria-expanded="false" aria-controls="details-carrot">
+            Show mini guide
+          </button>
+          <div class="details" id="details-carrot" hidden>
             <p><strong>Quick facts:</strong> Likes loose soil; stones can make roots fork.</p>
             <p><strong>Kitchen use:</strong> Roasted, soups, salads, snacks.</p>
           </div>
@@ -412,13 +424,17 @@
             <span class="tag">Vegetable</span>
           </div>
           <p>Potatoes are tubers (underground stems) that store energy for the plant.</p>
-          <button type="button" class="toggle-details">Show mini guide</button>
-          <div class="details">
+          <button type="button" class="toggle-details" aria-expanded="false" aria-controls="details-potato">
+            Show mini guide
+          </button>
+          <div class="details" id="details-potato" hidden>
             <p><strong>Quick facts:</strong> “Earth up” soil around stems to protect tubers from light.</p>
             <p><strong>Kitchen use:</strong> Mash, bake, chips, stews.</p>
           </div>
         </article>
       </div>
+
+      <p class="muted" id="noResults" hidden>No matching plants found.</p>
     </section>
 
     <!-- ✅ Quiz Section -->
@@ -451,35 +467,50 @@
   </footer>
 
   <script>
-    // --- Plant card: show/hide details ---
-    document.querySelectorAll(".toggle-details").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const details = btn.nextElementSibling;
-        const isOpen = details.style.display === "block";
-        details.style.display = isOpen ? "none" : "block";
-        btn.textContent = isOpen ? "Show mini guide" : "Hide mini guide";
-      });
+    // --- Plant cards: accessible show/hide details (event delegation) ---
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-details");
+      if (!btn) return;
+
+      const id = btn.getAttribute("aria-controls");
+      const details = id ? document.getElementById(id) : btn.nextElementSibling;
+      if (!details) return;
+
+      const isOpen = !details.hasAttribute("hidden");
+
+      if (isOpen) {
+        details.setAttribute("hidden", "");
+      } else {
+        details.removeAttribute("hidden");
+      }
+
+      btn.setAttribute("aria-expanded", String(!isOpen));
+      btn.textContent = isOpen ? "Show mini guide" : "Hide mini guide";
     });
 
-    // --- Plant cards: search filter + counter ---
+    // --- Plant cards: search filter + counter + empty state ---
     const plantSearch = document.getElementById("plantSearch");
     const cardsGrid = document.getElementById("cardsGrid");
     const cardCount = document.getElementById("cardCount");
+    const noResults = document.getElementById("noResults");
 
     function updateCardCount() {
       const cards = Array.from(cardsGrid.children);
-      const visible = cards.filter(c => c.style.display !== "none").length;
+      const visible = cards.filter(c => !c.hidden).length;
       cardCount.textContent = `Showing ${visible} card${visible === 1 ? "" : "s"}`;
+      noResults.hidden = visible !== 0;
     }
 
     plantSearch.addEventListener("input", () => {
       const q = plantSearch.value.trim().toLowerCase();
+
       Array.from(cardsGrid.children).forEach(card => {
         const name = (card.getAttribute("data-name") || "").toLowerCase();
         const tags = (card.getAttribute("data-tags") || "").toLowerCase();
         const match = !q || name.includes(q) || tags.includes(q);
-        card.style.display = match ? "" : "none";
+        card.hidden = !match;
       });
+
       updateCardCount();
     });
 
@@ -500,14 +531,12 @@
     const scoreLabel = document.getElementById("scoreLabel");
     const resetQuizBtn = document.getElementById("resetQuiz");
 
-    let answered = 0;
     let correct = 0;
 
     function renderQuiz() {
       quizArea.innerHTML = "";
-      answered = 0;
       correct = 0;
-      scoreLabel.textContent = `Score: ${correct} / ${answered}`;
+      scoreLabel.textContent = `Score: ${correct} / ${quizData.length}`;
 
       quizData.forEach((q, idx) => {
         const wrapper = document.createElement("div");
@@ -530,10 +559,9 @@
           btn.textContent = opt;
 
           btn.addEventListener("click", () => {
+            // prevent answering same question twice
             if (wrapper.getAttribute("data-answered") === "true") return;
             wrapper.setAttribute("data-answered", "true");
-
-            answered += 1;
 
             const isCorrect = opt === q.answer;
             if (isCorrect) correct += 1;
@@ -542,9 +570,10 @@
             result.classList.toggle("good", isCorrect);
             result.classList.toggle("bad", !isCorrect);
 
+            // disable buttons for this question
             Array.from(opts.querySelectorAll("button")).forEach(b => b.disabled = true);
 
-            scoreLabel.textContent = `Score: ${correct} / ${answered}`;
+            scoreLabel.textContent = `Score: ${correct} / ${quizData.length}`;
           });
 
           opts.appendChild(btn);
@@ -557,7 +586,6 @@
     }
 
     resetQuizBtn.addEventListener("click", renderQuiz);
-
     renderQuiz();
   </script>
 </body>
